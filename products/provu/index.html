@@ -438,6 +438,10 @@
       <p>Different delivery platforms enforce different loudness targets. Unlike momentary volume spikes, loudness measures cumulative perceived acoustic energy from the start of a program to the end. <strong>Stream -14 LUFS</strong> is the ceiling for YouTube and Spotify; <strong>Podcast -16 LUFS</strong> is the AES/Apple podcast standard; <strong>EBU -23 LUFS</strong> is European television; and <strong>-24 LUFS</strong> is US network broadcast (ATSC A/85) and theatrical film dialog. (<a href="https://youtu.be/nOzZKEWJ5wk?si=erKad-BVDzajpfaA" target="_blank" rel="noopener" style="color:var(--gold-light);">Watch this video on Loudness vs. Volume</a>).</p>
     </details>
     <details>
+      <summary>What is K-weighting, and is it related to the Fletcher-Munson curve?</summary>
+      <p>Yes, directly. The classic <strong>Fletcher-Munson curves</strong> proved that human ears don't hear all frequencies equally — we are much less sensitive to sub-bass rumble, and hypersensitive to frequencies between 2 kHz and 5 kHz (where human speech intelligibility lives). <strong>K-weighting</strong> (defined in ITU-R BS.1770) is the modern digital standard that models this hearing response. It applies a high-frequency shelf boost (simulating the acoustic gain of the human head) and a high-pass filter (rolling off inaudible sub-bass). When ProVU calculates LUFS, K-weighting ensures the meter measures sound energy the exact same way human ears actually perceive it.</p>
+    </details>
+    <details>
       <summary>Does ProVU show Short-Term or Integrated LUFS by default?</summary>
       <p>ProVU's bar graph displays real-time <strong>ITU-R BS.1770-4 Short-Term Loudness</strong> (measured with a 3-second sliding window and K-weighting filter), accompanied by a 10-second peak-hold pip and a 4x-oversampled Max True Peak hold. This gives you instant, responsive feedback on your current vocal delivery rather than a sluggish cumulative average across a whole show, with a 1-click global reset between takes.</p>
     </details>
