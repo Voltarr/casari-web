@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tools by Derek Casari — Native macOS Utilities | Casari Enterprises</title>
+  <meta name="description" content="Mac utilities built to solve real problems — each one tested on my own machines first. AgentJail and ProVU by Derek Casari." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface-card: #151520;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(201,168,76,0.3);
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --white: #f5f5f7;
+      --muted: rgba(245,245,247,0.55);
+      --accent: #7c6ff7;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Inter', -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(124,111,247,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 30% at 80% 80%, rgba(201,168,76,0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Nav */
+    .nav-header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+
+    .wordmark-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--accent) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .wordmark-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--white);
+    }
+
+    .nav-links a.active {
+      color: var(--gold-light);
+    }
+
+    /* Container */
+    .page-container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      width: 100%;
+      padding: 3.5rem 1.5rem 6rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--white) 30%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subhead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 3rem;
+      max-width: 680px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: #0a0a0f;
+      box-shadow: 0 4px 14px rgba(201, 168, 76, 0.25);
+    }
+    .btn-gold:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--white);
+    }
+    .btn-outline:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .btn-disabled {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 2rem 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* FAQ accordion */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      padding: 1.1rem 1.4rem;
+      transition: all 0.2s;
+    }
+    details[open] {
+      border-color: rgba(201, 168, 76, 0.35);
+    }
+    summary {
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--white);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: '▾';
+      color: var(--gold);
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+    }
+    details[open] summary::after {
+      transform: rotate(180deg);
+    }
+    details p {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .site-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: auto;
+      position: relative;
+      z-index: 10;
+    }
+    .site-footer a { color: var(--gold-light); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+    .product-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 100px;
+      margin-bottom: 1.25rem;
+    }
+    .price-tag {
+      font-size: 2rem;
+      font-weight: 800;
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+    .price-tag span {
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav-header">
+    <div class="nav-inner">
+      <a href="/" class="wordmark">
+        <div class="wordmark-icon">C</div>
+        <span class="wordmark-text">Casari Enterprises</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/products" class="active">Products</a>
+        <a href="mailto:admin@casarienterprises.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1>Tools by Derek Casari</h1>
+    <p class="subhead">Mac utilities built to solve real problems — each one tested on my own machines first.</p>
+
+    <div class="products-grid">
+      <!-- Product 1: AgentJail -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <span class="product-badge" style="background:rgba(16,185,129,0.15); color:var(--green); border:1px solid rgba(16,185,129,0.3);">
+            Developer Security · macOS
+          </span>
+          <h2 style="font-family:'Playfair Display', serif; font-size:1.85rem; margin-bottom:0.5rem; color:#fff;">AgentJail</h2>
+          <div class="price-tag">$19 <span>one-time · lifetime license</span></div>
+          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:2rem; line-height:1.65;">
+            Trap your AI coding agents in Docker. Your SSH keys, AWS credentials, and host network stay untouchable.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; border-top:1px solid var(--border); pt:1.25rem; padding-top:1.5rem;">
+          <a href="/products/agentjail" class="btn btn-outline" style="flex:1;">Watch 75s Demo</a>
+          <a href="https://buy.stripe.com/bJecMX5g1eAZ7lC2Jm5os00" class="btn btn-gold" style="flex:1.2;">Get AgentJail</a>
+        </div>
+      </div>
+
+      <!-- Product 2: ProVU -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; border-color:rgba(201,168,76,0.35);">
+        <div>
+          <span class="product-badge" style="background:rgba(201,168,76,0.15); color:var(--gold-light); border:1px solid rgba(201,168,76,0.3);">
+            Audio &amp; Streaming · macOS Universal
+          </span>
+          <h2 style="font-family:'Playfair Display', serif; font-size:1.85rem; margin-bottom:0.5rem; color:#fff;">ProVU</h2>
+          <div class="price-tag">$19 <span>Introductory Beta License (Retail $29 in 2027)</span></div>
+          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:2rem; line-height:1.65;">
+            A calibrated analog VU meter with ITU-R BS.1770 true-peak &amp; LUFS loudness monitoring for creators, podcasters, and streamers.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; border-top:1px solid var(--border); padding-top:1.5rem;">
+          <a href="/products/provu" class="btn btn-outline" style="flex:1;">See ProVU</a>
+          <a href="https://buy.stripe.com/fZu3cnfUF3Wl7lCfw85os01" class="btn btn-gold" style="flex:1.2;">Get ProVU</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assurance banner -->
+    <div style="text-align:center; padding:2rem; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:14px; margin-top:2rem;">
+      <p style="font-size:0.95rem; color:var(--white); font-weight:500;">
+        🛡️ 30-day money-back guarantee on every product.
+      </p>
+      <p style="font-size:0.85rem; color:var(--muted); margin-top:0.35rem;">
+        Questions? I answer my own support email: <a href="mailto:admin@casarienterprises.com" style="color:var(--gold-light); text-decoration:none;">admin@casarienterprises.com</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Casari Enterprises LLC &nbsp;&middot;&nbsp; All Rights Reserved &nbsp;&middot;&nbsp; Nevada
+  </footer>
+
+</body>
+</html>

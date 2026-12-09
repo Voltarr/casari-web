@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProVU — Calibrated Analog VU + LUFS Meter for macOS | $19</title>
+  <meta name="description" content="Studio-grade analog ballistic VU metering &amp; ITU-R BS.1770 loudness monitoring right on your macOS menu bar. Designed for Screen Studio, Loom, OBS, and podcast creators." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface-card: #151520;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(201,168,76,0.3);
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --white: #f5f5f7;
+      --muted: rgba(245,245,247,0.55);
+      --accent: #7c6ff7;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Inter', -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(124,111,247,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 30% at 80% 80%, rgba(201,168,76,0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Nav */
+    .nav-header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+
+    .wordmark-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--accent) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .wordmark-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--white);
+    }
+
+    .nav-links a.active {
+      color: var(--gold-light);
+    }
+
+    /* Container */
+    .page-container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      width: 100%;
+      padding: 3.5rem 1.5rem 6rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--white) 30%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subhead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 3rem;
+      max-width: 680px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: #0a0a0f;
+      box-shadow: 0 4px 14px rgba(201, 168, 76, 0.25);
+    }
+    .btn-gold:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--white);
+    }
+    .btn-outline:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .btn-disabled {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 2rem 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* FAQ accordion */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      padding: 1.1rem 1.4rem;
+      transition: all 0.2s;
+    }
+    details[open] {
+      border-color: rgba(201, 168, 76, 0.35);
+    }
+    summary {
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--white);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: '▾';
+      color: var(--gold);
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+    }
+    details[open] summary::after {
+      transform: rotate(180deg);
+    }
+    details p {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .site-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: auto;
+      position: relative;
+      z-index: 10;
+    }
+    .site-footer a { color: var(--gold-light); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    .video-placeholder {
+      border: 2px dashed rgba(201,168,76,0.35);
+      border-radius: 16px;
+      padding: 4rem 2rem;
+      text-align: center;
+      background: rgba(17, 17, 24, 0.6);
+      margin: 2.5rem 0;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav-header">
+    <div class="nav-inner">
+      <a href="/" class="wordmark">
+        <div class="wordmark-icon">C</div>
+        <span class="wordmark-text">Casari Enterprises</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/products" class="active">Products</a>
+        <a href="mailto:admin@casarienterprises.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <a href="/products" style="color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:500; display:inline-block; margin-bottom:1.5rem;">
+      ← Back to Tools by Derek Casari
+    </a>
+
+    <h1>Stop guessing your levels. See them calibrated.</h1>
+    <p class="subhead">
+      ProVU is a native macOS companion featuring a true ANSI C16.5 analog ballistic VU meter with an ITU-R BS.1770 true-peak &amp; LUFS bar graph beneath it — built for content creators, screencasters, and audio professionals who want broadcast-calibrated voice levels without running a heavy DAW.
+    </p>
+
+    <!-- Download & Buy Actions -->
+    <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:2.5rem;">
+      <a href="/downloads/ProVu.dmg" class="btn btn-gold" style="font-size:1.05rem; padding:0.9rem 2rem;">
+        Download 14-Day Free Trial (v0.3.1)
+      </a>
+      <a href="https://buy.stripe.com/fZu3cnfUF3Wl7lCfw85os01" class="btn btn-outline" style="font-size:1.05rem; padding:0.9rem 2rem; border-color:rgba(201,168,76,0.4); color:var(--gold-light);">
+        Get ProVU — $19 <span>(Introductory Beta)</span>
+      </a>
+    </div>
+
+    <!-- Video Placeholder -->
+    <div class="video-placeholder">
+      <div style="font-size:2.5rem; margin-bottom:0.75rem;">🎬</div>
+      <h3 style="font-family:'Playfair Display', serif; font-size:1.4rem; color:var(--white); margin-bottom:0.5rem;">
+        60-Second Video Demonstration
+      </h3>
+      <p style="color:var(--muted); font-size:0.9rem; max-width:480px; margin:0 auto;">
+        Watch the true ANSI C16.5 300ms needle ballistics and 1-click global reset in action. Video demonstration publishing shortly.
+      </p>
+    </div>
+
+    <!-- Why Calibrated Matters -->
+    <h2 style="font-family:'Playfair Display', serif; font-size:2rem; margin:3.5rem 0 1rem; color:#fff;">Why Calibrated Matters</h2>
+    <p style="color:var(--muted); font-size:1rem; line-height:1.7; margin-bottom:2rem;">
+      YouTube normalizes audio around <strong>−14 LUFS</strong>, while podcasts and Spotify normalize around <strong>−16 LUFS</strong>. Uncalibrated consumer meters (like green bars in Screen Studio, Loom, or Zoom) leave you guessing: you either speak too quietly, or clip into harsh distortion that ruins mobile speakers. ProVU shows true analog VU ballistics for perceived ear loudness and LUFS peaks for platform compliance side by side — set your gain once and trust it.
+    </p>
+
+    <!-- Who It's For -->
+    <h2 style="font-family:'Playfair Display', serif; font-size:2rem; margin:3.5rem 0 1rem; color:#fff;">Who It's For</h2>
+    <div class="feature-grid">
+      <div class="card">
+        <h3 style="font-size:1.15rem; color:var(--gold-light); margin-bottom:0.5rem;">Streamers &amp; Podcasters</h3>
+        <p style="color:var(--muted); font-size:0.9rem;">Check and lock mic headroom before going live. Instant visual confirmation that your voice sits cleanly above the noise floor without clipping.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.15rem; color:var(--gold-light); margin-bottom:0.5rem;">Screencasters (Screen Studio &amp; Loom)</h3>
+        <p style="color:var(--muted); font-size:0.9rem;">Float a borderless, resizable analog meter directly over your desktop while recording software demos or tutorials. No DAW needed.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.15rem; color:var(--gold-light); margin-bottom:0.5rem;">Zoom &amp; Remote Client Calls</h3>
+        <p style="color:var(--muted); font-size:0.9rem;">Broadcast-clean voice levels on every call. Avoid loud transient peaks that cause digital compressor pumping on video meetings.</p>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <h2 style="font-family:'Playfair Display', serif; font-size:2rem; margin:3.5rem 0 1rem; color:#fff;">Frequently Asked Questions</h2>
+    <details>
+      <summary>How does ProVU compare to physical meters like a Dorrough?</summary>
+      <p>Physical rackmount Dorrough meters (like the 40-A or 280-D) cost between $500 and $1,500+ in studio hardware. ProVU provides that same calibrated ballistic accuracy, true-peak detection, and LUFS compliance directly on your macOS desktop for a fraction of the cost.</p>
+    </details>
+    <details>
+      <summary>Can't I just use a DAW metering plugin like Waves Dorrough or Klanghelm VUMT?</summary>
+      <p>DAW plugins are excellent, but they only run inside a Digital Audio Workstation (Pro Tools, Logic Pro, Reaper). You cannot float a VST/AU plugin over Screen Studio, Loom, Zoom, or OBS while recording a screencast or doing a client call. ProVU is a standalone floating companion designed specifically for desktop workflows.</p>
+    </details>
+    <details>
+      <summary>Can I monitor my DAW audio output through ProVU?</summary>
+      <p>Yes. Any DAW track, aux send, or master output can be routed to a virtual loopback device (like BlackHole, Loopback, or your audio interface's loopback channels). Select that loopback in ProVU's input picker to monitor your DAW output with zero plugins required.</p>
+    </details>
+    <details>
+      <summary>Which Macs are supported?</summary>
+      <p>Universal 2: Natively compiled for both Apple Silicon (M1–M4) and Intel-based Macs (Core i5/i7/i9/Xeon). Requires macOS 13 Ventura or newer.</p>
+    </details>
+    <details>
+      <summary>What does it cost?</summary>
+      <p>$19 one-time during our introductory beta (retail $29 in 2027). Includes a 14-day free evaluation trial and a 30-day money-back guarantee.</p>
+    </details>
+    <details>
+      <summary>How do the resets work?</summary>
+      <p>Clicking the numerical "TP" readout resets the Max True Peak hold back to −inf. Clicking anywhere on the horizontal LUFS bar performs a global reset of both peak holds and loudness integration between takes.</p>
+    </details>
+
+    <div style="margin-top:3.5rem; text-align:center;">
+      <a href="/downloads/ProVu.dmg" class="btn btn-gold" style="font-size:1.1rem; padding:1rem 2.5rem;">
+        Download 14-Day Free Trial (v0.3.1)
+      </a>
+    </div>
+
+    <!-- Cross-sell footer -->
+    <div style="margin-top:4rem; padding:1.5rem; border-top:1px solid var(--border); text-align:center; font-size:0.9rem; color:var(--muted);">
+      Also by Derek: <a href="/products/agentjail" style="color:var(--gold-light); font-weight:600; text-decoration:none;">AgentJail</a> — jail your autonomous AI coding agents in Docker on macOS.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Casari Enterprises LLC &nbsp;&middot;&nbsp; All Rights Reserved &nbsp;&middot;&nbsp; Nevada
+  </footer>
+
+</body>
+</html>
