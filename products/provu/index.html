@@ -311,6 +311,24 @@
       gap: 1.5rem;
       margin: 2rem 0 3rem;
     }
+  
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 640px) {
+      .page-container {
+        padding: 2rem 1rem 4rem !important;
+      }
+      .video-box-wrapper {
+        margin: 1.5rem -1rem !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+      }
+      .btn {
+        width: 100% !important;
+        padding: 0.9rem 1.2rem !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -350,12 +368,31 @@
     </div>
 
     <!-- 60-Second Video Demonstration -->
-    <div style="margin: 2.5rem 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.6); background: #000;">
-      <video controls playsinline preload="metadata" style="width: 100%; display: block; aspect-ratio: 16/9; background: #000;">
+    <div class="video-box-wrapper" style="margin: 2.5rem 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.6); background: #000;">
+      <video id="provuVideo" controls playsinline preload="metadata" style="width: 100%; display: block; aspect-ratio: 16/9; background: #000;">
         <source src="/downloads/provu-explainer.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
     </div>
+
+    <script>
+      // On mobile devices, automatically request fullscreen when the user taps play
+      const vid = document.getElementById('provuVideo');
+      if (vid) {
+        vid.addEventListener('play', () => {
+          const isMobile = window.innerWidth <= 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          if (isMobile) {
+            if (vid.webkitEnterFullscreen) {
+              vid.webkitEnterFullscreen(); // iOS Safari
+            } else if (vid.requestFullscreen) {
+              vid.requestFullscreen();
+            } else if (vid.webkitRequestFullscreen) {
+              vid.webkitRequestFullscreen();
+            }
+          }
+        }, { once: true });
+      }
+    </script>
 
     <!-- Why Calibrated Matters -->
     <h2 style="font-family:'Playfair Display', serif; font-size:2rem; margin:3.5rem 0 1rem; color:#fff;">Why Calibrated Matters</h2>
