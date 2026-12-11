@@ -497,6 +497,18 @@
       <summary>Can I monitor my DAW audio output through ProVU?</summary>
       <p>Yes. Any DAW track, aux send, or master output can be routed to a virtual loopback device (like BlackHole, Loopback, or your audio interface's loopback channels). Select that loopback in ProVU's input picker to monitor your DAW output with zero plugins required.</p>
     </details>
+        <details>
+      <summary>Can ProVU's calibration tone be used with an analog "bump box" to calibrate studio consoles?</summary>
+      <p>Yes, perfectly. By classic ANSI standard, <strong>0 VU = +4 dBu = 1.228 Vrms into 600&Omega;</strong>. A standard Mac 3.5mm analog output provides consumer line level (&minus;10 dBV / 0.316 Vrms). When an active "bump box" (such as an Aphex 124A or Henry Engineering Matchbox with +11.79 dB active gain) is connected to your Mac audio output, setting ProVU's calibration tone to 0 VU with system volume at unity produces exactly <strong>1.228 Vrms across pins 2 and 3</strong> of the bump box's balanced XLR output, matching professional analog broadcast and dub stage meter bridges to the millivolt.</p>
+    </details>
+    <details>
+      <summary>What is that "CADefaultDeviceAggregate" input in the device menu?</summary>
+      <p><code>CADefaultDeviceAggregate</code> stands for <strong>CoreAudio Default Device Aggregate</strong>. Whenever a macOS application (such as Screen Studio, Zoom, or OBS) records system audio while monitoring through speakers or headphones, the macOS CoreAudio Hardware Abstraction Layer (HAL) automatically builds a temporary virtual aggregate device to keep input and output clock domains in sample-accurate synchronization. The number suffix (e.g. <code>-45588-0</code>) indicates the Process ID (PID) and clock index of the host audio daemon. When you plug in a physical USB interface (like a Focusrite Scarlett, Apollo, or Rodecaster), macOS IOKit detects the USB Audio Class endpoint and ProVU updates the picker in real time.</p>
+    </details>
+    <details>
+      <summary>Why is the PEAK LED calibrated to &minus;1.0 dBTP instead of 0 dBFS?</summary>
+      <p>Under international broadcast and streaming specifications (ITU-R BS.1770-4 and EBU R128), a sample peak can read safely below 0 dBFS while the reconstructed analog waveform between samples overshoots and severely distorts consumer DACs. ProVU's 4x-oversampled polyphase sinc filter detects these inter-sample true peaks. The bright jewel PEAK lamp latches whenever audio exceeds <strong>&minus;1.0 dBTP</strong> &mdash; the universal safety ceiling before digital inter-sample clipping occurs.</p>
+    </details>
     <details>
       <summary>Which Macs are supported?</summary>
       <p>Universal 2: Natively compiled for both Apple Silicon (M1–M4) and Intel-based Macs (Core i5/i7/i9/Xeon). Requires macOS 13 Ventura or newer.</p>
@@ -509,6 +521,40 @@
       <summary>How do the resets work?</summary>
       <p>Clicking the numerical "TP" readout resets the Max True Peak hold back to −inf. Clicking anywhere on the horizontal LUFS bar performs a global reset of both peak holds and loudness integration between takes.</p>
     </details>
+
+        <!-- Changelog Section -->
+    <h2 style="font-family:'Playfair Display', serif; font-size:2rem; margin:4rem 0 1rem; color:#fff;">Release Notes &amp; Changelog</h2>
+    <div style="background:var(--surface-card); border:1px solid var(--border); border-radius:16px; padding:2rem; margin-top:1.5rem;">
+      <div style="border-bottom:1px solid var(--border); padding-bottom:1.5rem; margin-bottom:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="font-size:1.25rem; font-weight:700; color:var(--white);">v0.3.1 &mdash; Precision Calibration &amp; Tactile Controls</h3>
+          <span style="font-size:0.8rem; font-weight:600; padding:0.25rem 0.75rem; border-radius:100px; background:rgba(201,168,76,0.15); color:var(--gold-light); border:1px solid rgba(201,168,76,0.3);">Current Beta</span>
+        </div>
+        <ul style="color:var(--muted); font-size:0.9rem; line-height:1.7; padding-left:1.25rem;">
+          <li><strong>Studio Jewel Peak LED:</strong> Completely redesigned PEAK indicator with high-contrast unlit ruby glass and blooming neon red lens glow when overshooting &minus;1.0 dBTP.</li>
+          <li><strong>Tactile Click-to-Test &amp; Resets:</strong> Click directly on the PEAK lamp to toggle a 3-second hardware test latch. Click the numerical <code>TP</code> readout to reset Max True Peak hold. Click the LUFS bar for global loudness reset.</li>
+          <li><strong>Calibrated Headroom for Broadcast:</strong> Expanded Broadcast/Film mode (&minus;24 LUFS) color bands with +4 dB safe green headroom, allowing standard &minus;20 dBFS alignment tone to calibrate without triggering red warnings.</li>
+          <li><strong>Microphone Permission Lock:</strong> Added atomic state guard to prevent cascading CoreAudio hardware notification re-prompts on initial macOS launch.</li>
+          <li><strong>Universal 2 Binary:</strong> Native single-binary architecture for Apple Silicon (M1, M2, M3, M4) and Intel Macs.</li>
+          <li><strong>14-Day Evaluation Timer:</strong> Evaluation trial period streamlined to 14 days.</li>
+        </ul>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="font-size:1.15rem; font-weight:600; color:var(--white);">v0.3.0 &mdash; Initial Beta Architecture</h3>
+          <span style="font-size:0.8rem; color:var(--muted);">Initial Release</span>
+        </div>
+        <ul style="color:var(--muted); font-size:0.9rem; line-height:1.7; padding-left:1.25rem;">
+          <li>ANSI C16.5 compliant 300 ms analog ballistic meter movement with 2nd-order damped natural frequency modeling.</li>
+          <li>Dual-scale support: Streaming / Zoom (&minus;14 dBFS RMS = 0 VU) and Broadcast / Film (&minus;20 dBFS RMS = 0 VU).</li>
+          <li>ITU-R BS.1770-4 Short-Term Loudness bar with K-weighting high-shelf and RLB high-pass filtering.</li>
+          <li>4x-oversampled 49-tap Blackman-windowed polyphase sinc true-peak detector.</li>
+          <li>Borderless floating desktop panel with adjustable opacity and always-on-top space pinning.</li>
+          <li>Internal 400 Hz and 1 kHz precision digital calibration tone generator.</li>
+        </ul>
+      </div>
+    </div>
 
     <div style="margin-top:3.5rem; text-align:center;">
       <a href="/downloads/ProVu.dmg" class="btn btn-gold" style="font-size:1.1rem; padding:1rem 2.5rem;">
