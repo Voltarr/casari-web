@@ -474,6 +474,19 @@
     <!-- FAQ -->
     <h2 style="font-family:'Playfair Display', serif; font-size:2rem; margin:3.5rem 0 1rem; color:#fff;">Frequently Asked Questions</h2>
         <details>
+      <summary>What is the difference between 0 VU alignment tones and LUFS delivery targets? (Streaming vs. Broadcast vs. Film)</summary>
+      <p>In digital audio production, engineers must never confuse <strong>continuous alignment tone level (dBFS)</strong> with <strong>integrated loudness (LUFS)</strong>:</p>
+      <ul style="margin: 0.75rem 0; padding-left: 1.25rem; line-height: 1.7; color: var(--muted); font-size: 0.9rem;">
+        <li><strong>0 VU Alignment Tone (dBFS RMS):</strong> When calibrating an analog console, tape machine, or bump-box to a digital converter, a steady 1 kHz sine wave is used. Under US broadcast standard <strong>SMPTE RP155</strong>, <code>0 VU = -20 dBFS RMS = +4 dBu (1.228 Vrms)</code>. Under European broadcast standard <strong>EBU R68</strong>, <code>0 VU = -18 dBFS RMS = +6 dBu (1.55 Vrms)</code>.</li>
+        <li><strong>Streaming Platforms (-14 LUFS vs. -16 LUFS):</strong> YouTube, Spotify, and Amazon Music normalize stereo content to a ceiling of <strong>-14 LUFS</strong>. Apple Podcasts and the Audio Engineering Society (AES TD1004) mandate <strong>-16 LUFS</strong> for speech and podcasts to ensure comfortable earbud listening.</li>
+        <li><strong>Television Broadcast (-24 LUFS vs. -23 LUFS):</strong> Under US law (the CALM Act / ATSC A/85), television dialogue must be speech-gated to <strong>-24 LUFS</strong>. In Europe, public television strictly enforces <strong>EBU R128 (-23 LUFS)</strong>.</li>
+        <li><strong>Theatrical Cinema (-24 to -27 LUFS):</strong> Cinema mixes feature extreme dynamic range, calibrated to 85 dBC reference listening levels, with dialogue averaging around <strong>-24 to -27 LUFS</strong> while sound effects and score can peak cleanly up to the digital ceiling.</li>
+      </ul>
+      <p style="color: var(--gold-light); font-size: 0.85rem; border-left: 2px solid var(--gold); padding-left: 0.75rem; margin-top: 0.75rem;">
+        <strong>The ProVU Rule:</strong> Set your interface gain so regular speech peaks hover around 0 VU on the needle, and keep your overall show dynamics locked to your target on the lower LUFS bar.
+      </p>
+    </details>
+    <details>
       <summary>What do the target markings (Stream -14, Podcast -16, EBU -23, Broadcast -24) mean?</summary>
       <p>Different delivery platforms enforce different loudness targets. Unlike momentary volume spikes, loudness measures cumulative perceived acoustic energy from the start of a program to the end. <strong>Stream -14 LUFS</strong> is the ceiling for YouTube and Spotify; <strong>Podcast -16 LUFS</strong> is the AES/Apple podcast standard; <strong>EBU -23 LUFS</strong> is European television; and <strong>-24 LUFS</strong> is US network broadcast (ATSC A/85) and theatrical film dialog. (<a href="https://youtu.be/nOzZKEWJ5wk?si=erKad-BVDzajpfaA" target="_blank" rel="noopener" style="color:var(--gold-light);">Watch this video on Loudness vs. Volume</a>).</p>
     </details>
